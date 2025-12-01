@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Smart Vocabulary Trainer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --bg-panel: #ffffff;
+            --border: #e0e4ef;
+            --primary: #3a6ff7;
+            --primary-soft: #e2ebff;
+            --danger: #e85a5a;
+            --text-main: #1b1f31;
+            --text-muted: #6c7284;
+            --accent: #14b89a;
+            --shadow-soft: 0 10px 25px rgba(15, 23, 42, 0.06);
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --transition-fast: 0.2s ease-in-out;
+        }
+
+        /* Global reset */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, #3146c8, #468df7);
+            color: #fff;
+            padding: 1.8rem 1.5rem;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+        }
+
+        .header-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .app-header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* Main layout */
+        .app-main {
+            max-width: 1120px;
+            margin: 1.5rem auto 2.5rem;
+            padding: 0 1.2rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+            gap: 1.5rem;
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            padding: 1.4rem 1.5rem 1.6rem;
+            border: 1px solid var(--border);
+        }
+
+        .panel h2 {
+            font-size: 1.2rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .panel-input {
+            align-self: flex-start;
+        }
+
+        /* Form styles */
+        .add-form .form-group {
+            margin-bottom: 0.9rem;
+        }
+
+        .add-form label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-muted);
+        }
+
+        .add-form input,
+        .add-form textarea,
+        .filter-select {
+            width: 100%;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            padding: 0.55rem 0.7rem;
+            font-size: 0.9rem;
+            outline: none;
+            background: #fafbff;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+                background var(--transition-fast);
+        }
+
+        .add-form input:focus,
+        .add-form textarea:focus,
+        .filter-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px rgba(58, 111, 247, 0.2);
+            background: #ffffff;
+        }
+
+        .add-form textarea {
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background var(--transition-fast), transform var(--transition-fast),
+                box-shadow var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .primary-btn {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(58, 111, 247, 0.28);
+        }
+
+        .primary-btn:hover:not(:disabled) {
+            background: #295be4;
+            transform: translateY(-1px);
+        }
+
+        .secondary-btn {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .secondary-btn:hover:not(:disabled) {
+            background: #d2dfff;
+        }
+
+        .danger-btn {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .danger-btn:hover:not(:disabled) {
+            background: #d04242;
+        }
+
+        .ghost-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+        }
+
+        .ghost-btn:hover {
+            border-color: var(--border);
+            background: rgba(148, 163, 184, 0.05);
+        }
+
+        .small-btn {
+            padding: 0.25rem 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        /* Summary */
+        .panel-summary {
+            margin-top: 1.4rem;
+            background: #f8f9ff;
+            border-radius: var(--radius-md);
+            padding: 1rem 1rem 0.8rem;
+            border: 1px dashed #cbd2f0;
+        }
+
+        .panel-summary h3 {
+            font-size: 0.95rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .summary-card {
+            background: #fff;
+            border-radius: var(--radius-md);
+            padding: 0.5rem 0.6rem;
+            border: 1px solid #e2e7ff;
+            text-align: center;
+        }
+
+        .summary-label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .summary-value {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 0.1rem;
+        }
+
+        .summary-note {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* List */
+        .panel-list {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .list-header h2 {
+            margin: 0;
+        }
+
+        .list-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 0.2rem;
+        }
+
+        .item-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+            gap: 0.6rem;
+            padding: 0.7rem 0.8rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: #fafbff;
+            transition: box-shadow var(--transition-fast), transform var(--transition-fast), background var(--transition-fast);
+        }
+
+        .item-card:hover {
+            background: #ffffff;
+            box-shadow: 0 10px 16px rgba(148, 163, 184, 0.18);
+            transform: translateY(-1px);
+        }
+
+        .item-main {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .item-english {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .item-translation {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .item-note {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .item-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 0.3rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.1rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .status-new {
+            background: #fff5e6;
+            color: #c56b00;
+        }
+
+        .status-learning {
+            background: #e8f7ff;
+            color: #1161a7;
+        }
+
+        .status-mastered {
+            background: #e8f9f2;
+            color: #108364;
+        }
+
+        .item-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.2rem;
+        }
+
+        .item-mastered {
+            opacity: 0.7;
+        }
+
+        .empty-message {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Notification bar */
+        .notification {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            left: auto;
+            z-index: 30;
+            background: #111827;
+            color: #f9fafb;
+            padding: 0.65rem 0.9rem;
+            border-radius: 999px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.5);
+            max-width: 420px;
+        }
+
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #notification-text {
+            font-size: 0.8rem;
+            flex: 1;
+        }
+
+        .notification.hidden {
+            display: none;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 40;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.35);
+        }
+
+        .modal-dialog {
+            position: relative;
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.35);
+            width: min(480px, 92vw);
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 0.8rem 1.1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 0.9rem 1.1rem;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 0.8rem 1.1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        .modal-close-btn {
+            border: none;
+            background: transparent;
+            font-size: 0.95rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .review-section {
+            margin-bottom: 0.9rem;
+        }
+
+        .review-section h3 {
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .review-text {
+            padding: 0.45rem 0.55rem;
+            background: #f3f4ff;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+        }
+
+        .review-translation.blurred {
+            filter: blur(4px);
+            opacity: 0.75;
+        }
+
+        .review-note {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            padding: 0.8rem 1rem 1.4rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .app-main {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .panel-list {
+                order: -1;
+            }
+
+            .items-list {
+                max-height: 50vh;
+            }
+
+            .notification {
+                left: 0.75rem;
+                right: 0.75rem;
+                border-radius: 14px;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .item-card {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .item-meta {
+                align-items: flex-start;
+            }
+
+            .app-header {
+                padding: 1.4rem 1rem;
+            }
+
+            .app-main {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <h1>Smart Vocabulary Trainer</h1>
+            <p class="subtitle">
+                Learn English words and sentences with translations, notes, speech, and spaced review.
+            </p>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <!-- Left: Input & summary -->
+        <section class="panel panel-input">
+            <h2>Add New Item</h2>
+            <form id="add-form" class="add-form">
+                <div class="form-group">
+                    <label for="english-input">English word or sentence</label>
+                    <input id="english-input" type="text" required
+                        placeholder="Type an English word or sentence..." />
+                </div>
+
+                <div class="form-group">
+                    <label for="translation-input">Translation</label>
+                    <input id="translation-input" type="text" required
+                        placeholder="Translation (e.g., Kurdish / Arabic)..." />
+                </div>
+
+                <div class="form-group">
+                    <label for="note-input">Note (optional)</label>
+                    <textarea id="note-input" rows="3" placeholder="Usage, explanation, example sentence..."></textarea>
+                </div>
+
+                <button type="submit" class="btn primary-btn">Add to Vocabulary</button>
+            </form>
+
+            <section class="panel panel-summary">
+                <h3>Study Overview</h3>
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <span class="summary-label">Total Items</span>
+                        <span id="summary-total" class="summary-value">0</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="summary-label">New</span>
+                        <span id="summary-new" class="summary-value">0</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="summary-label">Learning</span>
+                        <span id="summary-learning" class="summary-value">0</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="summary-label">Mastered</span>
+                        <span id="summary-mastered" class="summary-value">0</span>
+                    </div>
+                </div>
+                <p id="summary-review" class="summary-note">
+                    No items are due for review at the moment.
+                </p>
+            </section>
+        </section>
+
+        <!-- Right: Vocabulary list -->
+        <section class="panel panel-list">
+            <div class="list-header">
+                <h2>Vocabulary List</h2>
+                <div class="list-controls">
+                    <select id="filter-select" class="filter-select">
+                        <option value="all">All</option>
+                        <option value="new">New</option>
+                        <option value="learning">Learning</option>
+                        <option value="mastered">Mastered</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="items-list" class="items-list">
+                <!-- Cards injected by JS -->
+            </div>
+
+            <p id="empty-message" class="empty-message">
+                No items yet. Add your first word or sentence on the left.
+            </p>
+        </section>
+    </main>
+
+    <!-- Notification bar -->
+    <div id="notification-bar" class="notification hidden" aria-live="polite">
+        <div class="notification-content">
+            <span id="notification-text">You have items to review.</span>
+            <button id="notification-review-btn" class="btn secondary-btn small-btn">
+                Review Now
+            </button>
+            <button id="notification-dismiss-btn" class="btn ghost-btn small-btn">
+                Dismiss
+            </button>
+        </div>
+    </div>
+
+    <!-- Review modal -->
+    <div id="review-modal" class="modal hidden" aria-hidden="true">
+        <div class="modal-backdrop"></div>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="review-title">
+            <header class="modal-header">
+                <h2 id="review-title">Review Item</h2>
+                <button id="modal-close-btn" class="modal-close-btn" aria-label="Close review window">
+                    ✕
+                </button>
+            </header>
+            <div class="modal-body">
+                <div class="review-section">
+                    <h3>English</h3>
+                    <p id="review-english" class="review-text"></p>
+                    <button id="review-speak-english" class="btn ghost-btn small-btn">
+                        🔊 Play English
+                    </button>
+                </div>
+
+                <div class="review-section">
+                    <h3>Translation</h3>
+                    <p id="review-translation" class="review-text review-translation blurred"></p>
+                    <button id="review-toggle-translation" class="btn secondary-btn small-btn">
+                        Show Translation
+                    </button>
+                    <button id="review-speak-translation" class="btn ghost-btn small-btn">
+                        🔊 Play Translation
+                    </button>
+                </div>
+
+                <div class="review-section">
+                    <h3>Note</h3>
+                    <p id="review-note" class="review-note"></p>
+                </div>
+            </div>
+            <footer class="modal-footer">
+                <button id="review-forgot-btn" class="btn danger-btn">
+                    I Forget
+                </button>
+                <button id="review-remember-btn" class="btn primary-btn">
+                    I Remember
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <p>Browser-based academic vocabulary trainer · HTML · CSS · JavaScript</p>
+    </footer>
+
+    <script>
+        // ===== Configuration =====
+
+        // localStorage key
+        const STORAGE_KEY = "smart_vocab_items_v1";
+
+        // Review timing (milliseconds)
+        const BASE_REVIEW_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+        const REVIEW_CHECK_INTERVAL_MS = 60 * 1000; // check every 1 minute
+        const MASTERED_THRESHOLD = 3; // reviews needed to mark mastered
+
+        // Speech language hints (you can adapt to your preferred languages)
+        const ENGLISH_LANG_HINT = "en";
+        const TRANSLATION_LANG_HINT = "ar"; // or "ku" if available in voices
+
+        // ===== State =====
+        let items = [];
+        let currentFilter = "all";
+        let currentReviewItemId = null;
+        let notificationDismissedUntil = 0;
+
+        // ===== Utility: Storage =====
+        function loadItems() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed;
+            } catch (e) {
+                console.error("Failed to load items", e);
+                return [];
+            }
+        }
+
+        function saveItems() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        }
+
+        // ===== Utility: IDs and time =====
+        function createId() {
+            return "itm_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+        }
+
+        // ===== Speech synthesis =====
+        function getVoiceMatching(langHint) {
+            const synth = window.speechSynthesis;
+            if (!synth) return null;
+            const voices = synth.getVoices();
+            if (!voices || voices.length === 0) return null;
+            const lower = langHint.toLowerCase();
+            let voice = voices.find((v) => v.lang.toLowerCase().startsWith(lower));
+            if (!voice) {
+                voice = voices.find((v) => v.lang.toLowerCase().includes(lower));
+            }
+            return voice || null;
+        }
+
+        function speakText(text, langHint) {
+            if (!("speechSynthesis" in window)) {
+                alert("Speech synthesis is not supported in this browser.");
+                return;
+            }
+            if (!text || text.trim().length === 0) return;
+
+            const synth = window.speechSynthesis;
+            const utter = new SpeechSynthesisUtterance(text);
+            if (langHint) {
+                utter.lang = langHint;
+                const voice = getVoiceMatching(langHint);
+                if (voice) {
+                    utter.voice = voice;
+                }
+            }
+            synth.cancel();
+            synth.speak(utter);
+        }
+
+        // ===== Rendering =====
+        function updateSummary() {
+            const total = items.length;
+            const newCount = items.filter((i) => i.status === "new").length;
+            const learningCount = items.filter((i) => i.status === "learning").length;
+            const masteredCount = items.filter((i) => i.status === "mastered").length;
+
+            document.getElementById("summary-total").textContent = total;
+            document.getElementById("summary-new").textContent = newCount;
+            document.getElementById("summary-learning").textContent = learningCount;
+            document.getElementById("summary-mastered").textContent = masteredCount;
+
+            const now = Date.now();
+            const due = items.filter((i) => i.nextReviewTime && i.nextReviewTime <= now && i.status !== "mastered");
+
+            const summaryReview = document.getElementById("summary-review");
+            if (due.length === 0) {
+                summaryReview.textContent = "No items are due for review at the moment.";
+            } else {
+                summaryReview.textContent = `You have ${due.length} item(s) due for review.`;
+            }
+        }
+
+        function renderItems() {
+            const listEl = document.getElementById("items-list");
+            const emptyMsg = document.getElementById("empty-message");
+
+            listEl.innerHTML = "";
+
+            let visibleItems = items;
+            if (currentFilter !== "all") {
+                visibleItems = items.filter((i) => i.status === currentFilter);
+            }
+
+            if (visibleItems.length === 0) {
+                emptyMsg.style.display = "block";
+            } else {
+                emptyMsg.style.display = "none";
+            }
+
+            visibleItems.forEach((item) => {
+                const card = document.createElement("article");
+                card.className = "item-card";
+                if (item.status === "mastered") {
+                    card.classList.add("item-mastered");
+                }
+                card.dataset.id = item.id;
+
+                const main = document.createElement("div");
+                main.className = "item-main";
+
+                const english = document.createElement("div");
+                english.className = "item-english";
+                english.textContent = item.english;
+
+                const translation = document.createElement("div");
+                translation.className = "item-translation";
+                translation.textContent = item.translation;
+
+                const note = document.createElement("div");
+                note.className = "item-note";
+                note.textContent = item.note ? item.note : "No note provided.";
+
+                main.appendChild(english);
+                main.appendChild(translation);
+                main.appendChild(note);
+
+                const meta = document.createElement("div");
+                meta.className = "item-meta";
+
+                const statusBadge = document.createElement("span");
+                statusBadge.className = "status-badge";
+                if (item.status === "new") statusBadge.classList.add("status-new");
+                if (item.status === "learning") statusBadge.classList.add("status-learning");
+                if (item.status === "mastered") statusBadge.classList.add("status-mastered");
+                statusBadge.textContent =
+                    item.status === "new" ? "New" : item.status === "learning" ? "Learning" : "Mastered";
+
+                const actions = document.createElement("div");
+                actions.className = "item-actions";
+
+                const speakEnBtn = document.createElement("button");
+                speakEnBtn.className = "btn ghost-btn small-btn";
+                speakEnBtn.textContent = "🔊 EN";
+                speakEnBtn.dataset.action = "speak-en";
+
+                const speakTrBtn = document.createElement("button");
+                speakTrBtn.className = "btn ghost-btn small-btn";
+                speakTrBtn.textContent = "🔊 TR";
+                speakTrBtn.dataset.action = "speak-tr";
+
+                const reviewBtn = document.createElement("button");
+                reviewBtn.className = "btn secondary-btn small-btn";
+                reviewBtn.textContent = "Review";
+                reviewBtn.dataset.action = "review";
+
+                const editBtn = document.createElement("button");
+                editBtn.className = "btn ghost-btn small-btn";
+                editBtn.textContent = "Edit";
+                editBtn.dataset.action = "edit";
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.className = "btn ghost-btn small-btn";
+                deleteBtn.textContent = "Delete";
+                deleteBtn.dataset.action = "delete";
+
+                actions.appendChild(speakEnBtn);
+                actions.appendChild(speakTrBtn);
+                actions.appendChild(reviewBtn);
+                actions.appendChild(editBtn);
+                actions.appendChild(deleteBtn);
+
+                meta.appendChild(statusBadge);
+                meta.appendChild(actions);
+
+                card.appendChild(main);
+                card.appendChild(meta);
+                listEl.appendChild(card);
+            });
+
+            updateSummary();
+        }
+
+        // ===== Item operations =====
+        function addItem(english, translation, note) {
+            const now = Date.now();
+            const item = {
+                id: createId(),
+                english: english.trim(),
+                translation: translation.trim(),
+                note: (note || "").trim(),
+                status: "new",
+                reviewCount: 0,
+                nextReviewTime: now + BASE_REVIEW_INTERVAL_MS,
+                createdAt: now,
+                updatedAt: now,
+            };
+            items.push(item);
+            saveItems();
+            renderItems();
+        }
+
+        function findItemById(id) {
+            return items.find((i) => i.id === id);
+        }
+
+        function deleteItem(id) {
+            items = items.filter((i) => i.id !== id);
+            saveItems();
+            renderItems();
+        }
+
+        function editItem(item) {
+            const newEnglish = prompt("Edit English text:", item.english);
+            if (newEnglish === null) return;
+
+            const newTranslation = prompt("Edit translation:", item.translation);
+            if (newTranslation === null) return;
+
+            const newNote = prompt("Edit note (optional):", item.note || "");
+            if (newNote === null) return;
+
+            item.english = newEnglish.trim();
+            item.translation = newTranslation.trim();
+            item.note = newNote.trim();
+            item.updatedAt = Date.now();
+            saveItems();
+            renderItems();
+        }
+
+        // ===== Review handling =====
+        function computeNextReviewTime(item, remembered) {
+            const now = Date.now();
+            if (remembered) {
+                const step = Math.max(1, item.reviewCount);
+                return now + step * BASE_REVIEW_INTERVAL_MS;
+            } else {
+                return now + BASE_REVIEW_INTERVAL_MS;
+            }
+        }
+
+        function updateItemAfterReview(item, remembered) {
+            if (remembered) {
+                item.reviewCount = (item.reviewCount || 0) + 1;
+                if (item.reviewCount >= MASTERED_THRESHOLD) {
+                    item.status = "mastered";
+                } else if (item.status === "new") {
+                    item.status = "learning";
+                }
+            } else {
+                item.reviewCount = Math.max(0, (item.reviewCount || 0) - 1);
+                if (item.status === "mastered") {
+                    item.status = "learning";
+                }
+            }
+            item.nextReviewTime = computeNextReviewTime(item, remembered);
+            item.updatedAt = Date.now();
+            saveItems();
+            renderItems();
+        }
+
+        // ===== Notification system =====
+        function showNotification(dueCount) {
+            const bar = document.getElementById("notification-bar");
+            const textEl = document.getElementById("notification-text");
+            textEl.textContent = `You have ${dueCount} vocabulary item(s) to review.`;
+            bar.classList.remove("hidden");
+        }
+
+        function hideNotification() {
+            const bar = document.getElementById("notification-bar");
+            bar.classList.add("hidden");
+        }
+
+        function requestBrowserNotifications() {
+            if (!("Notification" in window)) return;
+            if (Notification.permission === "default") {
+                Notification.requestPermission().catch(() => {});
+            }
+        }
+
+        function showBrowserNotification(dueCount) {
+            if (!("Notification" in window)) return;
+            if (Notification.permission !== "granted") return;
+
+            new Notification("Vocabulary Review", {
+                body: `You have ${dueCount} item(s) ready for review.`,
+                silent: false,
+            });
+        }
+
+        function checkForDueItems() {
+            const now = Date.now();
+            const due = items.filter((i) => i.nextReviewTime && i.nextReviewTime <= now && i.status !== "mastered");
+
+            const summaryReview = document.getElementById("summary-review");
+            if (due.length === 0) {
+                summaryReview.textContent = "No items are due for review at the moment.";
+                hideNotification();
+                return;
+            } else {
+                summaryReview.textContent = `You have ${due.length} item(s) due for review.`;
+            }
+
+            // If user dismissed notification recently, do not show again until some time passes
+            if (now < notificationDismissedUntil) return;
+
+            showNotification(due.length);
+            showBrowserNotification(due.length);
+        }
+
+        // ===== Review modal UI =====
+        function openReviewModal(item) {
+            currentReviewItemId = item.id;
+
+            const modal = document.getElementById("review-modal");
+            const englishEl = document.getElementById("review-english");
+            const translationEl = document.getElementById("review-translation");
+            const noteEl = document.getElementById("review-note");
+
+            englishEl.textContent = item.english;
+            translationEl.textContent = item.translation;
+            translationEl.classList.add("blurred");
+            noteEl.textContent = item.note || "No note provided.";
+
+            modal.classList.remove("hidden");
+            modal.setAttribute("aria-hidden", "false");
+        }
+
+        function closeReviewModal() {
+            const modal = document.getElementById("review-modal");
+            modal.classList.add("hidden");
+            modal.setAttribute("aria-hidden", "true");
+            currentReviewItemId = null;
+        }
+
+        // ===== Event handlers =====
+        document.addEventListener("DOMContentLoaded", () => {
+            // Load items
+            items = loadItems();
+            renderItems();
+
+            // Ensure voices are loaded for speech
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.onvoiceschanged = () => {};
+            }
+
+            requestBrowserNotifications();
+
+            // Form submission
+            const addForm = document.getElementById("add-form");
+            addForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const englishInput = document.getElementById("english-input");
+                const translationInput = document.getElementById("translation-input");
+                const noteInput = document.getElementById("note-input");
+
+                const english = englishInput.value.trim();
+                const translation = translationInput.value.trim();
+                const note = noteInput.value.trim();
+
+                if (!english || !translation) return;
+
+                addItem(english, translation, note);
+                englishInput.value = "";
+                translationInput.value = "";
+                noteInput.value = "";
+                englishInput.focus();
+            });
+
+            // Filter selection
+            const filterSelect = document.getElementById("filter-select");
+            filterSelect.addEventListener("change", () => {
+                currentFilter = filterSelect.value;
+                renderItems();
+            });
+
+            // Delegated actions in list
+            const itemsList = document.getElementById("items-list");
+            itemsList.addEventListener("click", (e) => {
+                const btn = e.target.closest("button");
+                if (!btn) return;
+
+                const card = btn.closest(".item-card");
+                if (!card) return;
+                const id = card.dataset.id;
+                const item = findItemById(id);
+                if (!item) return;
+
+                const action = btn.dataset.action;
+                if (action === "speak-en") {
+                    speakText(item.english, ENGLISH_LANG_HINT);
+                } else if (action === "speak-tr") {
+                    speakText(item.translation, TRANSLATION_LANG_HINT);
+                } else if (action === "review") {
+                    openReviewModal(item);
+                } else if (action === "edit") {
+                    editItem(item);
+                } else if (action === "delete") {
+                    if (confirm("Delete this item?")) {
+                        deleteItem(id);
+                    }
+                }
+            });
+
+            // Notification actions
+            document.getElementById("notification-review-btn").addEventListener("click", () => {
+                const now = Date.now();
+                const due = items.filter((i) => i.nextReviewTime && i.nextReviewTime <= now && i.status !==
+                    "mastered");
+                if (due.length > 0) {
+                    openReviewModal(due[0]);
+                }
+                hideNotification();
+            });
+
+            document.getElementById("notification-dismiss-btn").addEventListener("click", () => {
+                notificationDismissedUntil = Date.now() + 5 * 60 * 1000; // 5 minutes
+                hideNotification();
+            });
+
+            // Modal buttons
+            document.getElementById("modal-close-btn").addEventListener("click", () => {
+                closeReviewModal();
+            });
+
+            document.getElementById("review-toggle-translation").addEventListener("click", () => {
+                const translationEl = document.getElementById("review-translation");
+                translationEl.classList.toggle("blurred");
+            });
+
+            document.getElementById("review-speak-english").addEventListener("click", () => {
+                if (!currentReviewItemId) return;
+                const item = findItemById(currentReviewItemId);
+                if (!item) return;
+                speakText(item.english, ENGLISH_LANG_HINT);
+            });
+
+            document.getElementById("review-speak-translation").addEventListener("click", () => {
+                if (!currentReviewItemId) return;
+                const item = findItemById(currentReviewItemId);
+                if (!item) return;
+                speakText(item.translation, TRANSLATION_LANG_HINT);
+            });
+
+            document.getElementById("review-remember-btn").addEventListener("click", () => {
+                if (!currentReviewItemId) return;
+                const item = findItemById(currentReviewItemId);
+                if (!item) return;
+                updateItemAfterReview(item, true);
+                closeReviewModal();
+            });
+
+            document.getElementById("review-forgot-btn").addEventListener("click", () => {
+                if (!currentReviewItemId) return;
+                const item = findItemById(currentReviewItemId);
+                if (!item) return;
+                updateItemAfterReview(item, false);
+                closeReviewModal();
+            });
+
+            // Close modal when clicking backdrop
+            document.getElementById("review-modal").addEventListener("click", (e) => {
+                if (e.target.classList.contains("modal-backdrop")) {
+                    closeReviewModal();
+                }
+            });
+
+            // Keyboard escape to close modal
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    closeReviewModal();
+                }
+            });
+
+            // Initial review check and interval
+            checkForDueItems();
+            setInterval(checkForDueItems, REVIEW_CHECK_INTERVAL_MS);
+        });
+    </script>
+</body>
+
+</html>
